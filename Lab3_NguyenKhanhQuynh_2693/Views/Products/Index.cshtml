@@ -1,0 +1,60 @@
+﻿@model IEnumerable<Lab3_NguyenKhanhQuynh_2693.Models.Product>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="text-primary"><i class="fas fa-list-ul me-2"></i>Danh sách Sách</h2>
+        @if (User.Identity.IsAuthenticated && User.IsInRole("Admin"))
+        {
+        <a asp-action="Add" class="btn btn-success shadow-sm">
+            <i class="fas fa-plus-circle me-1"></i> Thêm Sản phẩm mới
+        </a>
+        }
+    </div>
+
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Image</th>
+                <th>Name</th>
+                <th>Price</th>
+                <th>Category</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var product in Model)
+            {
+                <tr>
+                    <td>
+                        @if (!string.IsNullOrEmpty(product.ImageUrl))
+                        {
+                            <img src="@product.ImageUrl" alt="@product.Name"
+                                 style="width:80px; height:auto; border-radius:5px; border:1px solid #ddd;" />
+                        }
+                        else
+                        {
+                            <img src="/images/no-image.png" alt="No Image" style="width:80px;" />
+                        }
+                    </td>
+                    <td class="fw-bold">@product.Name</td>
+                    <td>
+                        @product.Price.ToString("#,##0") <span class="text-danger fw-bold">₫</span>
+                    </td>
+                    <td>
+                        <span class="badge bg-info text-dark">@product.Category?.Name</span>
+                    </td>
+                    <td>
+                        <div class="btn-group">
+                            <a asp-action="Display" asp-route-id="@product.Id" class="btn btn-outline-info btn-sm">View</a>
+                            @if (User.IsInRole("Admin"))
+                            {
+                            <a asp-action="Update" asp-route-id="@product.Id" class="btn btn-outline-warning btn-sm mx-1">Edit</a>
+                            <a asp-action="Delete" asp-route-id="@product.Id" class="btn btn-outline-danger btn-sm">Delete</a>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

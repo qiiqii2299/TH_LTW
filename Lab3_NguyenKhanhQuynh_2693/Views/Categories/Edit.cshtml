@@ -1,0 +1,78 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using Lab3_NguyenKhanhQuynh_2693.Models
+
+@inject SignInManager<ApplicationUser> SignInManager
+@model Lab3_NguyenKhanhQuynh_2693.Models.Category
+
+@{
+    ViewData["Title"] = "Chỉnh sửa Thể loại";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-action="Index">Thể Loại</a></li>
+            <li class="breadcrumb-item"><a asp-action="Details" asp-route-id="@Model.Id">Chi tiết</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Chỉnh sửa</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-warning text-dark py-3">
+                    <h5 class="mb-0"><i class="fas fa-edit me-2"></i>Cập Nhật Thể Loại</h5>
+                </div>
+                <div class="card-body p-4">
+                    @* CHỈ ADMIN MỚI ĐƯỢC THẤY FORM EDIT *@
+                    @if (User.Identity.IsAuthenticated && User.IsInRole("Admin"))
+                    {
+                        <form asp-action="Edit">
+                            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                            @* Quan trọng: Giữ lại ID ẩn để Update đúng đối tượng *@
+                            <input type="hidden" asp-for="Id" />
+
+                            <div class="form-group mb-4">
+                                <label asp-for="Name" class="control-label fw-bold mb-2">Tên Thể Loại Mới</label>
+                                <input asp-for="Name" class="form-control form-control-lg border-warning" />
+                                <span asp-validation-for="Name" class="text-danger"></span>
+                                <small class="text-muted d-block mt-1">Lưu ý: Thay đổi này sẽ áp dụng cho tất cả sách thuộc thể loại này.</small>
+                            </div>
+
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <a asp-action="Index" class="btn btn-outline-secondary px-4">
+                                    <i class="fas fa-times me-1"></i> Hủy bỏ
+                                </a>
+                                <button type="submit" class="btn btn-warning px-5 shadow-sm fw-bold">
+                                    <i class="fas fa-save me-1"></i> Lưu thay đổi
+                                </button>
+                            </div>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="alert alert-danger border-0 shadow-sm text-center">
+                            <i class="fas fa-lock fa-3x mb-3 d-block"></i>
+                            <strong>Truy cập bị từ chối!</strong> <br />
+                            Bạn không có quyền chỉnh sửa dữ liệu hệ thống.
+                            <div class="mt-3">
+                                <a asp-action="Index" class="btn btn-secondary btn-sm">Quay lại</a>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="card-footer bg-light py-2">
+                    <small class="text-muted">Đang chỉnh sửa bản ghi ID: #@Model.Id</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

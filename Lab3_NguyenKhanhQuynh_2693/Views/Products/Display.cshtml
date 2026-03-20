@@ -1,0 +1,74 @@
+﻿@model Lab3_NguyenKhanhQuynh_2693.Models.Product
+
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="container mt-5">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-action="Index">Sách</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.Category?.Name</li>
+        </ol>
+    </nav>
+
+    <div class="row border-bottom pb-5">
+        <div class="col-md-5">
+            <div class="card shadow-sm">
+                <img src="@(string.IsNullOrEmpty(Model.ImageUrl) ? "/images/no-image.png" : Model.ImageUrl)"
+                     class="img-fluid rounded main-product-image" alt="@Model.Name" id="mainImage" />
+            </div>
+
+            @if (Model.Images != null && Model.Images.Any())
+            {
+                <div class="d-flex mt-3 gap-2 overflow-auto">
+                    @foreach (var img in Model.Images)
+                    {
+                        <img src="@img.Url" class="img-thumbnail thumb-img"
+                             style="width: 80px; height: 80px; cursor: pointer;"
+                             onclick="document.getElementById('mainImage').src='@img.Url'" />
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="col-md-7 ps-md-5">
+            <h1 class="display-5 fw-bold">@Model.Name</h1>
+            <p class="text-muted small">Thể loại: <span class="badge bg-info text-dark">@Model.Category?.Name</span></p>
+
+            <h3 class="text-danger fw-bold my-4">
+                @Model.Price.ToString("#,##0") <span class="fs-5">VNĐ</span>
+            </h3>
+
+            <div class="mb-4">
+                <h5 class="fw-bold">Mô tả sản phẩm:</h5>
+                <p class="text-justify" style="line-height: 1.6;">@Model.Description</p>
+            </div>
+
+            <div class="d-grid gap-2 d-md-flex justify-content-md-start mt-5">
+                <button class="btn btn-primary btn-lg px-4 me-md-2 shadow">
+                    <i class="fas fa-cart-plus"></i> Thêm vào giỏ hàng
+                </button>
+            </div>
+
+            <div class="mt-4">
+                <a asp-action="Index" class="text-decoration-none text-muted">
+                    <i class="fas fa-arrow-left"></i> Quay lại danh sách
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .main-product-image {
+        min-height: 400px;
+        object-fit: contain;
+        background-color: #f8f9fa;
+    }
+
+    .thumb-img:hover {
+        border-color: #0d6efd;
+        opacity: 0.8;
+    }
+</style>

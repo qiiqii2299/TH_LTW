@@ -1,0 +1,40 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using Lab3_NguyenKhanhQuynh_2693.Models
+
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+<ul class="navbar-nav">
+    @if (SignInManager.IsSignedIn(User))
+    {
+        // Không dùng @{ ở đây nữa vì đang ở trong @if rồi
+        var user = await UserManager.GetUserAsync(User);
+        var displayName = user?.FullName ?? UserManager.GetUserName(User);
+
+        <li class="nav-item">
+            <a id="manage" class="nav-link text-light fw-bold" asp-area="Identity" asp-page="/Account/Manage/Index" title="Quản lý">
+                <i class="fas fa-user-circle me-1"></i> Chào, @displayName!
+            </a>
+        </li>
+        <li class="nav-item">
+            <form id="logoutForm" class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                <button id="logout" type="submit" class="nav-link btn btn-link text-light border-0">
+                    <i class="fas fa-sign-out-alt me-1"></i> Đăng xuất
+                </button>
+            </form>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item">
+            <a class="nav-link text-light" id="register" asp-area="Identity" asp-page="/Account/Register">
+                <i class="fas fa-user-plus me-1"></i> Đăng ký
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link text-light" id="login" asp-area="Identity" asp-page="/Account/Login">
+                <i class="fas fa-sign-in-alt me-1"></i> Đăng nhập
+            </a>
+        </li>
+    }
+</ul>

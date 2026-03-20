@@ -1,0 +1,96 @@
+﻿@model Lab3_NguyenKhanhQuynh_2693.Models.Product
+
+@{
+    ViewData["Title"] = "Chỉnh sửa sách";
+}
+
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0"><i class="fas fa-edit me-2"></i>Chỉnh sửa thông tin sách</h4>
+        </div>
+        <div class="card-body">
+            <form asp-action="Update" method="post" enctype="multipart/form-data">
+                <input type="hidden" asp-for="Id" />
+
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="form-group mb-3">
+                            <label asp-for="Name" class="fw-bold">Tên sách</label>
+                            <input asp-for="Name" class="form-control" placeholder="Nhập tên sách..." />
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Price" class="fw-bold">Giá bán</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light fw-bold">₫</span>
+                                <input asp-for="Price" type="number" step="0.01" class="form-control text-end"
+                                       placeholder="0" />
+                                <span class="input-group-text bg-light">VNĐ</span>
+                            </div>
+                            <span asp-validation-for="Price" class="text-danger"></span>
+                            <small class="text-muted fst-italic">Lưu ý: Nhập số nguyên hoặc số thập phân (ví dụ: 150000)</small>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Description" class="fw-bold">Mô tả nội dung</label>
+                            <textarea asp-for="Description" class="form-control" rows="5" placeholder="Tóm tắt nội dung sách..."></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="CategoryId" class="fw-bold">Thể loại</label>
+                            <select asp-for="CategoryId" asp-items="@ViewBag.Categories" class="form-select"></select>
+                            <span asp-validation-for="CategoryId" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 text-center">
+                        <div class="form-group mb-3">
+                            <label class="fw-bold d-block mb-2">Ảnh đại diện hiện tại</label>
+                            <div class="border rounded p-2 mb-2 bg-light">
+                                <img src="@(string.IsNullOrEmpty(Model.ImageUrl) ? "/images/no-image.png" : Model.ImageUrl)"
+                                     alt="Product Image" class="img-thumbnail" style="max-height: 250px;" id="previewImg" />
+                            </div>
+                            <label for="fileUpload" class="btn btn-outline-secondary btn-sm w-100">
+                                <i class="fas fa-upload"></i> Thay đổi ảnh
+                            </label>
+                            <input type="file" id="fileUpload" name="ImageUrl" class="form-control d-none"
+                                   onchange="previewImage(this)" accept="image/*" />
+                            <input type="hidden" asp-for="ImageUrl" />
+                        </div>
+                    </div>
+                </div>
+
+                <hr />
+                <div class="d-flex justify-content-between">
+                    <a asp-action="Index" class="btn btn-secondary px-4">
+                        <i class="fas fa-arrow-left"></i> Quay lại
+                    </a>
+                    <button type="submit" class="btn btn-primary px-5 shadow">
+                        <i class="fas fa-save"></i> Cập nhật thay đổi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Hàm để xem trước ảnh khi chọn file mới
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    $('#previewImg').attr('src', e.target.result);
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

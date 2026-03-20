@@ -1,0 +1,63 @@
+﻿@model IEnumerable<Lab3_NguyenKhanhQuynh_2693.Models.Category>
+
+@{
+    ViewData["Title"] = "Cửa hàng Sách ";
+}
+
+<div class="container">
+    <div class="text-center my-5">
+        <h1 class="display-4 fw-bold text-primary">Chào mừng đến với NKQBook</h1>
+        <p class="lead">Khám phá kho tàng tri thức đa dạng các thể loại</p>
+    </div>
+
+    @foreach (var category in Model)
+    {
+        @if (category.Products != null && category.Products.Any())
+        {
+            <div class="mb-5">
+                <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-4">
+                    <h2 class="h3 mb-0 text-uppercase">@category.Name</h2>
+                    <a asp-controller="Products" asp-action="Index" asp-route-categoryId="@category.Id" class="text-decoration-none">Xem tất cả &raquo;</a>
+                </div>
+
+                <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
+                    @foreach (var product in category.Products)
+                    {
+                        <div class="col">
+                            <div class="card h-100 shadow-sm border-0 card-hover">
+                                <div style="height: 250px; overflow: hidden; background-color: #f8f9fa;">
+                                    <img src="@(string.IsNullOrEmpty(product.ImageUrl) ? "/images/no-image.png" : product.ImageUrl)"
+                                         class="card-img-top p-2" alt="@product.Name" style="object-fit: contain; height: 100%;">
+                                </div>
+
+                                <div class="card-body">
+                                    <h5 class="card-title text-truncate" title="@product.Name">@product.Name</h5>
+                                    <p class="card-text text-danger fw-bold">
+                                        @product.Price.ToString("#,##0") ₫
+                                    </p>
+                                </div>
+
+                                <div class="card-footer bg-transparent border-top-0 pb-3">
+                                    <div class="d-grid gap-2">
+                                        <a asp-controller="Products" asp-action="Display" asp-route-id="@product.Id" class="btn btn-outline-primary btn-sm">
+                                            Chi tiết
+                                        </a>
+                                        <button class="btn btn-primary btn-sm">Thêm vào giỏ</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    }
+</div>
+
+<style>
+    .card-hover:hover {
+        transform: translateY(-5px);
+        transition: 0.3s ease-in-out;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.12) !important;
+    }
+</style>

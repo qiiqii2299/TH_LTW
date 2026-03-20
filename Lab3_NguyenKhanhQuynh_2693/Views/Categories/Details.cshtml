@@ -1,0 +1,62 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using Lab3_NguyenKhanhQuynh_2693.Models
+
+@inject SignInManager<ApplicationUser> SignInManager
+@model Lab3_NguyenKhanhQuynh_2693.Models.Category
+
+@{
+    ViewData["Title"] = "Chi tiết Thể loại";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-action="Index">Thể Loại</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Chi tiết</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-info text-white py-3">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Thông Tin Thể Loại</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row mb-4">
+                        <div class="col-sm-3 fw-bold text-muted">
+                            @Html.DisplayNameFor(model => model.Name)
+                        </div>
+                        <div class="col-sm-9">
+                            <span class="badge bg-light text-dark fs-6 border px-3 py-2">
+                                @Html.DisplayFor(model => model.Name)
+                            </span>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div class="d-flex justify-content-between align-items-center mt-4">
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-1"></i> Quay lại danh sách
+                        </a>
+
+                        <div>
+                            @* CHỈ HIỂN THỊ NÚT EDIT NẾU LÀ ADMIN *@
+                            @if (User.Identity.IsAuthenticated && User.IsInRole("Admin"))
+                            {
+                                <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-warning px-4 shadow-sm">
+                                    <i class="fas fa-edit me-1"></i> Chỉnh sửa
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-light text-center text-muted small py-2">
+                    Mã thể loại hệ thống: #@Model?.Id
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

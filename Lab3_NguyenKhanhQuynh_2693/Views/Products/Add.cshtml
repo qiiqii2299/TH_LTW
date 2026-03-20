@@ -1,0 +1,91 @@
+﻿@model Lab3_NguyenKhanhQuynh_2693.Models.Product
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "Thêm Sách Mới";
+}
+
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-action="Index">Sách</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Thêm sản phẩm mới</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="mb-0"><i class="fas fa-book-medical me-2"></i>Thêm Sách Vào Hệ Thống</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Add" method="post" enctype="multipart/form-data">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="row">
+                            <div class="col-md-7">
+                                <div class="form-group mb-3">
+                                    <label asp-for="Name" class="fw-bold mb-1">Tên Sách</label>
+                                    <input asp-for="Name" class="form-control" placeholder="Ví dụ: Lập trình C++ cơ bản" />
+                                    <span asp-validation-for="Name" class="text-danger small"></span>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label asp-for="Price" class="fw-bold mb-1">Giá Bán (VNĐ)</label>
+                                    <input asp-for="Price" type="number" class="form-control" placeholder="100000" />
+                                    <span asp-validation-for="Price" class="text-danger small"></span>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label asp-for="CategoryId" class="fw-bold mb-1">Thể Loại Sách</label>
+                                    <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select">
+                                        <option value="">-- Chọn thể loại --</option>
+                                    </select>
+                                    <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-md-5">
+                                <div class="form-group mb-3">
+                                    <label asp-for="ImageUrl" class="fw-bold mb-1">Hình Ảnh Sản Phẩm</label>
+                                    <input type="file" name="ImageFile" class="form-control" accept="image/*" />
+                                    <small class="text-muted">Định dạng: JPG, PNG, WebP</small>
+                                </div>
+
+                                <div class="form-group mb-3 text-center">
+                                    <div class="border rounded p-2 bg-light" style="height: 150px; display: flex; align-items: center; justify-content: center;">
+                                        <i class="fas fa-image fa-3x text-muted"></i>
+                                        @* Nơi này sau này có thể dùng JS để preview ảnh *@
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label asp-for="Description" class="fw-bold mb-1">Mô Tả Nội Dung</label>
+                            <textarea asp-for="Description" class="form-control" rows="4" placeholder="Nhập tóm tắt nội dung sách..."></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+
+                        <hr />
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-1"></i> Quay lại
+                            </a>
+                            <button type="submit" class="btn btn-primary px-5 shadow-sm">
+                                <i class="fas fa-plus-circle me-1"></i> Thêm Sách
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

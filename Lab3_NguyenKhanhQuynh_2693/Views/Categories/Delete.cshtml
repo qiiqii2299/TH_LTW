@@ -1,0 +1,72 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using Lab3_NguyenKhanhQuynh_2693.Models
+
+@inject SignInManager<ApplicationUser> SignInManager
+@model Lab3_NguyenKhanhQuynh_2693.Models.Category
+
+@{
+    ViewData["Title"] = "Xóa Thể Loại";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-action="Index">Thể Loại</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Xác nhận xóa</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="card shadow border-0">
+                <div class="card-header bg-danger text-white py-3">
+                    <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Xác Nhận Xóa Thể Loại</h5>
+                </div>
+
+                <div class="card-body p-4 text-center">
+                    <div class="mb-4">
+                        <i class="fas fa-trash-alt fa-4x text-danger mb-3"></i>
+                        <h3 class="text-secondary">Bạn có chắc chắn muốn xóa không?</h3>
+                        <p class="text-muted">Hành động này không thể hoàn tác. Vui lòng kiểm tra kỹ thông tin bên dưới.</p>
+                    </div>
+
+                    <div class="bg-light p-3 rounded-3 mb-4 text-start border-start border-4 border-danger">
+                        <div class="row">
+                            <div class="col-sm-4 fw-bold">@Html.DisplayNameFor(model => model.Name):</div>
+                            <div class="col-sm-8 text-danger fw-bold">@Html.DisplayFor(model => model.Name)</div>
+                        </div>
+                    </div>
+
+                    @* CHỈ HIỂN THỊ FORM XÓA NẾU LÀ ADMIN *@
+                    @if (User.Identity.IsAuthenticated && User.IsInRole("Admin"))
+                    {
+                        <form asp-action="Delete">
+                            <input type="hidden" asp-for="Id" />
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                                <a asp-action="Index" class="btn btn-outline-secondary px-4">
+                                    <i class="fas fa-times me-1"></i> Hủy và quay lại
+                                </a>
+                                <button type="submit" class="btn btn-danger px-5 shadow-sm">
+                                    <i class="fas fa-trash-check me-1"></i> Đồng ý xóa
+                                </button>
+                            </div>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="alert alert-dark border-0 shadow-sm">
+                            <i class="fas fa-user-shield me-2"></i>
+                            <strong>Quyền hạn hạn chế:</strong> Chỉ quản trị viên mới có thể thực hiện thao tác xóa này.
+                        </div>
+                        <a asp-action="Index" class="btn btn-primary mt-2">Quay lại danh sách</a>
+                    }
+                </div>
+
+                <div class="card-footer bg-light text-center py-2">
+                    <small class="text-muted italic">Mã định danh: #@Model.Id</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
