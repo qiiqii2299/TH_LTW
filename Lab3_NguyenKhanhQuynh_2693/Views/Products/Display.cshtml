@@ -46,9 +46,21 @@
             </div>
 
             <div class="d-grid gap-2 d-md-flex justify-content-md-start mt-5">
-                <button class="btn btn-primary btn-lg px-4 me-md-2 shadow">
-                    <i class="fas fa-cart-plus"></i> Thêm vào giỏ hàng
-                </button>
+                @if (User.Identity.IsAuthenticated)
+                {
+                    <button class="btn btn-primary btn-lg px-4 me-md-2 shadow add-to-cart"
+                            data-id="@Model.Id"
+                            data-name="@Model.Name">
+                        <i class="fas fa-cart-plus"></i> Thêm vào giỏ hàng
+                    </button>
+                }
+                else
+                {
+                    <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Context.Request.Path"
+                       class="btn btn-outline-warning btn-lg px-4 me-md-2 shadow">
+                        <i class="fas fa-sign-in-alt"></i> Đăng nhập để mua hàng
+                    </a>
+                }
             </div>
 
             <div class="mt-4">
@@ -72,3 +84,39 @@
         opacity: 0.8;
     }
 </style>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script> @* Thư viện thông báo đẹp *@
+    <script>
+        $(document).ready(function () {
+            $(".add-to-cart").click(function () {
+                var productId = $(this).data("id");
+                var productName = $(this).data("name");
+
+                $.ajax({
+                    url: "/Cart/AddToCart", // Đường dẫn tới Action xử lý
+                    type: "POST",
+                    data: { id: productId, quantity: 1 },
+                    success: function (response) {
+                        if (response.success) {
+                            // Thông báo thành công
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Đã thêm!',
+                                text: 'Sách "' + productName + '" đã nằm trong giỏ.',
+                                timer: 2000,
+                                showConfirmButton: false
+                            });
+                            $("#cart-count").text(response.cartCount);
+                        } else {
+                            alert("Có lỗi xảy ra: " + response.message);
+                        }
+                    },
+                    error: function () {
+                        alert("Không thể kết nối với máy chủ.");
+                    }
+                });
+            });
+        });
+    </script>
+}

@@ -1,4 +1,4 @@
-using Lab3_NguyenKhanhQuynh_2693.Models;
+Ôªøusing Lab3_NguyenKhanhQuynh_2693.Models;
 using Lab3_NguyenKhanhQuynh_2693.Repositories;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -6,6 +6,14 @@ using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30); // Gi·ªè h√†ng t·ªìn t·∫°i trong 30p
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
@@ -30,6 +38,8 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 var app = builder.Build();
+
+app.UseSession();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -59,13 +69,13 @@ using (var scope = app.Services.CreateScope())
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
     var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
-    // T?o Role Admin n?u ch?a cÛ
+    // T?o Role Admin n?u ch?a c√≥
     if (!await roleManager.RoleExistsAsync("Admin"))
     {
         await roleManager.CreateAsync(new IdentityRole("Admin"));
     }
 
-    // G·n User v‡o Role (VÌ d? g·n cho t‡i kho?n c?a b?n)
+    // G√°n User v√†o Role (V√≠ d? g√°n cho t√†i kho?n c?a b?n)
     var user = await userManager.FindByEmailAsync("admin@gmail.com");
     if (user != null && !await userManager.IsInRoleAsync(user, "Admin"))
     {

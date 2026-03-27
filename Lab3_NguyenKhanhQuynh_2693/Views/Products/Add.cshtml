@@ -88,4 +88,18 @@
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
+    <script>
+        // Preview ảnh khi chọn file
+        document.querySelector('input[name="ImageFile"]').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                const previewContainer = document.querySelector('.fa-image').parentElement;
+                reader.onload = function(event) {
+                    previewContainer.innerHTML = `<img src="${event.target.result}" style="max-height:100%; max-width:100%; object-fit:contain;" />`;
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+    </script>
 }

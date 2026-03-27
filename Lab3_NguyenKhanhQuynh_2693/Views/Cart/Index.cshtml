@@ -1,0 +1,242 @@
+﻿@model IEnumerable<Lab3_NguyenKhanhQuynh_2693.Models.CartItem>
+
+<div class="container mt-4">
+    <h2><i class="fas fa-shopping-basket me-2"></i>Giỏ hàng của bạn</h2>
+    <hr />
+
+    @if (Model != null && Model.Any())
+    {
+        <table class="table table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th><input type="checkbox" id="selectAll" /></th>
+                    <th>Sản phẩm</th>
+                    <th>Giá</th>
+                    <th class="text-center">Số lượng</th>
+                    <th>Tổng cộng</th>
+                    <th class="text-center">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr class="cart-row">
+                        <td class="text-center">
+                            <input type="checkbox" class="item-checkbox"
+                                   data-price="@(item.Price* item.Quantity)"
+                                   data-id="@item.ProductId" />
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <img src="@(string.IsNullOrEmpty(item.ImageUrl) ? "/images/no-image.png" : item.ImageUrl)"
+                                     style="width:60px; height:80px; object-fit:cover;" class="me-3 shadow-sm rounded border" />
+                                <div>
+                                    <strong class="d-block">@item.Name</strong>
+                                    <small class="text-muted">Mã: #@item.ProductId</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>@item.Price.ToString("#,##0") đ</td>
+                        <td class="text-center">
+                            <div class="input-group input-group-sm justify-content-center" style="width: 110px; margin: 0 auto;">
+                                <button class="btn btn-outline-secondary btn-minus" type="button" data-id="@item.ProductId">-</button>
+                                <input type="number" class="form-control text-center quantity-input"
+                                       value="@item.Quantity"
+                                       data-id="@item.ProductId"
+                                       readonly>
+                                <button class="btn btn-outline-secondary btn-plus" type="button" data-id="@item.ProductId">+</button>
+                            </div>
+                        </td>
+                        <td class="fw-bold text-primary">@((item.Price * item.Quantity).ToString("#,##0")) đ</td>
+                        <td class="text-center">
+                            <button class="btn btn-sm btn-outline-danger btn-remove" data-id="@item.ProductId">
+                                <i class="fas fa-trash-alt me-1"></i> Xóa
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="d-flex justify-content-between align-items-center mt-4 p-3 bg-light rounded border">
+            <h4>Thanh toán: <span id="checkout-total" class="text-danger fw-bold">0</span> <span class="text-danger fw-bold">VNĐ</span></h4>
+            <div>
+                <a asp-controller="Products" asp-action="Index" class="btn btn-outline-secondary px-4">Tiếp tục mua sắm</a>
+                <button id="btn-checkout" class="btn btn-success btn-lg px-4 ms-2 shadow" disabled>
+                    Thanh toán ngay <i class="fas fa-check ms-1"></i>
+                </button>
+            </div>
+        </div>
+    }
+    else
+    {
+        @* PHẦN HIỂN THỊ KHI GIỎ HÀNG TRỐNG *@
+        <div class="text-center py-5 shadow-sm bg-light rounded border">
+            <div class="mb-4">
+                <i class="fas fa-shopping-cart fa-5x text-muted opacity-25"></i>
+            </div>
+            <h3 class="text-muted fw-bold">Giỏ hàng của bạn đang trống</h3>
+            <p class="text-secondary">Có vẻ như bạn chưa chọn được cuốn sách nào ưng ý.</p>
+            <div class="mt-4">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-lg px-5 shadow">
+                    <i class="fas fa-book-open me-2"></i>Khám phá sách ngay
+                </a>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        $(document).ready(function () {
+
+            // 1. Hàm tính tổng tiền các mục được chọn
+            function calculateTotal() {
+                var total = 0;
+                var count = 0;
+                $(".item-checkbox:checked").each(function () {
+                    total += parseFloat($(this).data("price"));
+                    count++;
+                });
+
+                // Hiển thị định dạng tiền VNĐ mượt mà
+                $("#checkout-total").text(total.toLocaleString('vi-VN'));
+
+                // Vô hiệu hóa nút thanh toán nếu không chọn mục nào
+                if (count > 0) {
+                    $("#btn-checkout").prop("disabled", false).removeClass("btn-secondary").addClass("btn-success");
+                } else {
+                    $("#btn-checkout").prop("disabled", true).removeClass("btn-success").addClass("btn-secondary");
+                }
+            }
+
+            // 2. Chọn/Bỏ chọn tất cả
+            $("#selectAll").on("click", function () {
+                $(".item-checkbox").prop('checked', $(this).prop('checked'));
+                calculateTotal();
+            });
+
+            // 3. Lắng nghe thay đổi trên từng checkbox
+            $(document).on("change", ".item-checkbox", function () {
+                // Tự động bỏ chọn "Select All" nếu có 1 item bị bỏ tích
+                if ($(".item-checkbox:checked").length == $(".item-checkbox").length) {
+                    $("#selectAll").prop("checked", true);
+                } else {
+                    $("#selectAll").prop("checked", false);
+                }
+                calculateTotal();
+            });
+
+            // 4. Xóa sản phẩm bằng AJAX (Cực mượt)
+            $(".btn-remove").on("click", function (e) {
+                e.preventDefault();
+                var btn = $(this);
+                var id = btn.data("id");
+                var row = btn.closest("tr");
+
+                Swal.fire({
+                    title: 'Xóa khỏi giỏ hàng?',
+                    text: "Bạn chắc chắn không muốn mua cuốn sách này nữa sao?",
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: '#e74c3c',
+                    cancelButtonColor: '#95a5a6',
+                    confirmButtonText: 'Đúng, xóa nó!',
+                    cancelButtonText: 'Giữ lại'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.post("/Cart/AjaxRemove", { id: id }, function (response) {
+                            if (response.success) {
+                                row.fadeOut(400, function() {
+                                    $(this).remove();
+                                    calculateTotal(); // Cập nhật lại tiền sau khi dòng biến mất
+
+                                    // Cập nhật số lượng trên Header icon
+                                    $("#cart-count").text(response.cartCount);
+
+                                    // Nếu giỏ hàng sạch bóng, reload để hiện giao diện "Trống"
+                                    if($("tbody tr").length === 0) {
+                                        location.reload();
+                                    }
+                                });
+                            }
+                        });
+                    }
+                });
+            });
+                    // Xử lý nút Tăng (+)
+        $(document).on("click", ".btn-plus", function () {
+            var input = $(this).siblings(".quantity-input");
+            var newQty = parseInt(input.val()) + 1;
+            updateCartQuantity($(this).data("id"), newQty, input);
+        });
+
+        // Xử lý nút Giảm (-)
+        $(document).on("click", ".btn-minus", function () {
+            var input = $(this).siblings(".quantity-input");
+            var newQty = parseInt(input.val()) - 1;
+            if (newQty >= 1) {
+                updateCartQuantity($(this).data("id"), newQty, input);
+            }
+        });
+
+        // Hàm gửi AJAX cập nhật số lượng
+        function updateCartQuantity(id, qty, inputElement) {
+            $.post("/Cart/UpdateQuantity", { id: id, quantity: qty }, function (response) {
+                if (response.success) {
+                    // 1. Cập nhật con số trong ô input
+                    inputElement.val(qty);
+
+                    // 2. Cập nhật cột "Tổng cộng" của dòng đó
+                    var row = inputElement.closest("tr");
+                    row.find(".text-primary").text(response.itemTotal + " đ");
+
+                    // 3. Cập nhật data-price của checkbox để tính tổng thanh toán chính xác
+                    var priceNum = parseFloat(response.itemTotal.replace(/,/g, ''));
+                    row.find(".item-checkbox").data("price", priceNum);
+
+                    // 4. Tính lại tổng tiền thanh toán (nếu đang được tích chọn)
+                    calculateTotal();
+
+                    // 5. Cập nhật số lượng trên icon giỏ hàng Header
+                    $("#cart-count").text(response.cartCount);
+                }
+            });
+        }
+
+            // 5. Thanh toán sản phẩm đã chọn
+            $("#btn-checkout").on("click", function () {
+                var selectedIds = [];
+                $(".item-checkbox:checked").each(function () {
+                    selectedIds.push($(this).data("id"));
+                });
+
+                Swal.fire({
+                    title: 'Xác nhận thanh toán',
+                    text: "Hệ thống sẽ tiến hành xử lý các sản phẩm đã chọn.",
+                    icon: 'info',
+                    showCancelButton: true,
+                    confirmButtonText: 'Thanh toán ngay',
+                    cancelButtonText: 'Để sau'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.post("/Cart/Checkout", { ids: selectedIds }, function (response) {
+                            if (response.success) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Hoàn tất thanh toán!',
+                                    text: 'Cảm ơn bạn đã tin tưởng NKQBook.',
+                                    timer: 2000,
+                                    showConfirmButton: false
+                                }).then(() => {
+                                    window.location.reload();
+                                });
+                            }
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+}

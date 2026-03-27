@@ -14,13 +14,15 @@ namespace Lab3_NguyenKhanhQuynh_2693.Controllers
 {
     public class ProductsController : Controller
     {
+
         private readonly ApplicationDbContext _context;
         private readonly IProductRepository _productRepository;
         private readonly ICategoryRepository _categoryRepository;
-        public ProductsController(IProductRepository productRepository, ICategoryRepository categoryRepository)
+        public ProductsController(IProductRepository productRepository, ICategoryRepository categoryRepository, ApplicationDbContext context)
         {
             _productRepository = productRepository;
             _categoryRepository = categoryRepository;
+            _context = context;
         }
 
         // Hiển thị danh sách sản phẩm 
@@ -40,22 +42,25 @@ namespace Lab3_NguyenKhanhQuynh_2693.Controllers
 
         // Xử lý thêm sản phẩm mới 
         [HttpPost]
-        public async Task<IActionResult> Add(Product product, IFormFile imageUrl)
+        public async Task<IActionResult> Add(Product product, IFormFile ImageFile)
         {
             if (ModelState.IsValid)
             {
-                if (imageUrl != null)
+                // 1. Xử lý lưu file ảnh nếu có
+                if (ImageFile != null)
                 {
-                    // Lưu hình ảnh đại diện 
-                    product.ImageUrl = await SaveImage(imageUrl);
+                    product.ImageUrl = await SaveImage(ImageFile);
                 }
 
-                await _productRepository.AddAsync(product);
-                return RedirectToAction(nameof(Index));
+                // 2. Lưu vào Database
+                _context.Add(product);
+                await _context.SaveChangesAsync();
+
+                return RedirectToAction("Index");
             }
-            // Nếu ModelState không hợp lệ, hiển thị form với dữ liệu đã nhập 
-            var categories = await _categoryRepository.GetAllAsync();
-            ViewBag.Categories = new SelectList(categories, "Id", "Name");
+
+            // Nếu lỗi (Validation thất bại), cần nạp lại danh sách Categories cho SelectBox
+            ViewBag.Categories = new SelectList(_context.Categories, "Id", "Name");
             return View(product);
         }
 
@@ -87,11 +92,13 @@ namespace Lab3_NguyenKhanhQuynh_2693.Controllers
         // Hiển thị thông tin chi tiết sản phẩm 
         public async Task<IActionResult> Display(int id)
         {
-            var product = await _productRepository.GetByIdAsync(id);
-            if (product == null)
-            {
-                return NotFound();
-            }
+            // Thêm .Include(p => p.Category) vào đây
+            var product = await _context.Products
+                .Include(p => p.Category)
+                .FirstOrDefaultAsync(p => p.Id == id);
+
+            if (product == null) return NotFound();
+
             return View(product);
         }
 

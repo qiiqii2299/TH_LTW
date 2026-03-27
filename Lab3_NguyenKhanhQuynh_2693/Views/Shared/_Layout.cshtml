@@ -1,4 +1,13 @@
-﻿<!DOCTYPE html>
+﻿@using Microsoft.AspNetCore.Http
+@using Lab3_NguyenKhanhQuynh_2693.Helper
+
+@{
+    // Lấy giỏ hàng từ session để đếm tổng số lượng khi load trang
+    var cart = Context.Session.GetObjectFromJson<List<CartItem>>("Cart");
+    var count = cart?.Count ?? 0;
+}
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -43,6 +52,16 @@
                             </button>
                         </div>
                     </form>
+                    <ul class="navbar-nav ms-2">
+                        <li class="nav-item">
+                            <a class="nav-link btn btn-outline-info text-white position-relative" asp-controller="Cart" asp-action="Index">
+                                <i class="fas fa-shopping-cart"></i> Giỏ hàng
+                                <span id="cart-count"  class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                    @count
+                                </span>
+                            </a>
+                        </li>
+                    </ul>
                     <partial name="_LoginPartial" />
                 </div>
             </div>

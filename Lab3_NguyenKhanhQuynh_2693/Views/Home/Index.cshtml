@@ -42,7 +42,25 @@
                                         <a asp-controller="Products" asp-action="Display" asp-route-id="@product.Id" class="btn btn-outline-primary btn-sm">
                                             Chi tiết
                                         </a>
-                                        <button class="btn btn-primary btn-sm">Thêm vào giỏ</button>
+
+                                        @if (User.Identity.IsAuthenticated)
+                                        {
+                                            @* Nút dành cho người đã đăng nhập *@
+                                            <button class="btn btn-primary btn-sm add-to-cart"
+                                                    data-id="@product.Id"
+                                                    data-name="@product.Name">
+                                                Thêm vào giỏ
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            @* Nút dẫn đến trang đăng nhập nếu chưa đăng nhập *@
+                                            <a asp-area="Identity" asp-page="/Account/Login"
+                                               asp-route-returnUrl="@Context.Request.Path"
+                                               class="btn btn-warning btn-sm">
+                                                Đăng nhập để mua
+                                            </a>
+                                        }
                                     </div>
                                 </div>
                             </div>
@@ -61,3 +79,57 @@
         box-shadow: 0 10px 20px rgba(0,0,0,0.12) !important;
     }
 </style>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        $(document).ready(function () {
+            // Chỉ bắt sự kiện một lần duy nhất ở đây
+            $('.add-to-cart').click(function (e) {
+                e.preventDefault();
+
+                var productId = $(this).data('id');
+                var productName = $(this).data('name');
+                var button = $(this);
+
+                // --- BƯỚC 1: HIỆU ỨNG LOADING ---
+                button.prop('disabled', true);
+                button.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Đang xử lý...');
+
+                $.ajax({
+                    url: '/Cart/AddToCart',
+                    type: 'POST',
+                    data: { id: productId, quantity: 1 },
+                    success: function (response) {
+                        if (response.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Đã thêm!',
+                                text: 'Đã thêm "' + productName + '" vào giỏ hàng.',
+                                timer: 1500,
+                                showConfirmButton: false
+                            });
+                            // Cập nhật số lượng trên icon giỏ hàng (nhớ đặt ID này ở Layout)
+                            $('#cart-count').text(response.cartCount);
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Lỗi',
+                                text: response.message || 'Không thể thêm sản phẩm.'
+                            });
+                        }
+                    },
+                    error: function () {
+                        alert("Có lỗi xảy ra, vui lòng thử lại.");
+                    },
+                    // --- BƯỚC 2: TRẢ LẠI TRẠNG THÁI NÚT ---
+                    complete: function() {
+                        button.prop('disabled', false);
+                        button.html('Thêm vào giỏ');
+                    }
+                });
+            }); // Kết thúc sự kiện click
+        }); // Kết thúc ready
+    </script>
+}
